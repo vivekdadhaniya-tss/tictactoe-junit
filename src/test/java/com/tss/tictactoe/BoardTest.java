@@ -18,63 +18,72 @@ class BoardTest {
 
     @BeforeEach
     void setup() {
-        board = new Board();
+        board = new Board(3);
     }
 
     @Test
-    @DisplayName("Board should initialize all cells with '-'")
-    void initializeBoard_ShouldFillWithDash() {
-
-        char[][] grid = board.getGrid();
-
-        for (int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                assertEquals('-', grid[i][j]);
-            }
-        }
+    @DisplayName("Board should allow valid move")
+    void placeMoveValid() {
+        assertTrue(board.placeMove(1, 'X'));
     }
 
     @Test
-    @DisplayName("placeMove should return true when cell is empty")
-    void placeMoveWhenCellIsEmpty() {
-
-        boolean result = board.placeMove(0, 0, 'X');
-
-        assertTrue(result);
-        assertEquals('X', board.getGrid()[0][0]);
+    @DisplayName("Board should not allow move on occupied cell")
+    void placeMoveOnOccupiedCell() {
+        board.placeMove(1, 'X');
+        assertFalse(board.placeMove(1, 'O'));
     }
 
     @Test
-    @DisplayName("placeMove should return false when cell is already occupied")
-    void placeMoveWhenCellIsOccupied() {
-
-        board.placeMove(0, 0, 'X');
-        boolean result = board.placeMove(0, 0, 'O');
-
-        assertFalse(result);
-        assertEquals('X', board.getGrid()[0][0]);
+    @DisplayName("Board should not allow out-of-range positions")
+    void placeMoveOutOfRange() {
+        assertFalse(board.placeMove(0, 'X'));
+        assertFalse(board.placeMove(10, 'X'));
     }
 
     @Test
-    @DisplayName("placeMove should return false for out-of-bounds positions")
-    void placeMoveWhenOutOfBounds () {
+    @DisplayName("Row win should return WIN")
+    void rowWinTest() {
+        board.placeMove(1, 'X');
+        board.placeMove(2, 'X');
+        board.placeMove(3, 'X');
 
-        assertFalse(board.placeMove(-1, 0, 'X'));
-        assertFalse(board.placeMove(0, -1, 'X'));
-        assertFalse(board.placeMove(3, 0, 'X'));
-        assertFalse(board.placeMove(0, 3, 'X'));
+        assertEquals(GameState.WIN, board.evaluate('X'));
     }
 
     @Test
-    @DisplayName("placeMove should allow multiple valid moves")
-    void placeMoveWhenMultipleValidMoves () {
+    @DisplayName("Column win should return WIN")
+    void columnWinTest() {
+        board.placeMove(1, 'O');
+        board.placeMove(4, 'O');
+        board.placeMove(7, 'O');
 
-        assertTrue(board.placeMove(0, 0, 'X'));
-        assertTrue(board.placeMove(1, 1, 'O'));
-        assertTrue(board.placeMove(2, 2, 'X'));
+        assertEquals(GameState.WIN, board.evaluate('O'));
+    }
 
-        assertEquals('X', board.getGrid()[0][0]);
-        assertEquals('O', board.getGrid()[1][1]);
-        assertEquals('X', board.getGrid()[2][2]);
+    @Test
+    @DisplayName("Diagonal win should return WIN")
+    void diagonalWinTest() {
+        board.placeMove(1, 'X');
+        board.placeMove(5, 'X');
+        board.placeMove(9, 'X');
+
+        assertEquals(GameState.WIN, board.evaluate('X'));
+    }
+
+    @Test
+    @DisplayName("Full board with no winner should return DRAW")
+    void drawTest() {
+        board.placeMove(1, 'X');
+        board.placeMove(2, 'O');
+        board.placeMove(3, 'X');
+        board.placeMove(4, 'X');
+        board.placeMove(5, 'O');
+        board.placeMove(6, 'X');
+        board.placeMove(7, 'O');
+        board.placeMove(8, 'X');
+        board.placeMove(9, 'O');
+
+        assertEquals(GameState.DRAW, board.evaluate('X'));
     }
 }

@@ -4,53 +4,58 @@ import java.util.Scanner;
 
 public class GameFacade {
 
-    private Board board;
-    private Player player1;
-    private Player player2;
-    private GameValidator validator;
-    private Scanner scanner;
+    private final Board board;
+    private final Player player1;
+    private final Player player2;
+    private Player currentPlayer;
+    private final Scanner scanner;
 
     public GameFacade() {
-        board = new Board();
-        player1 = new Player("Player 1", 'X');
-        player2 = new Player("Player 2", 'O');
-        validator = new GameValidator();
+
         scanner = new Scanner(System.in);
+
+        board = new Board(3);
+        player1 = new Player("Player X", 'X',
+                new HumanMoveStrategy(scanner));
+
+        player2 = new Player("Player O", 'O',
+                new HumanMoveStrategy(scanner));
+
+        currentPlayer = player1;
     }
 
-    public void startGame() {
-
-        Player currentPlayer = player1;
-        int moves = 0;
+    public void start() {
 
         while (true) {
-            board.printBoard();
 
-            System.out.println(currentPlayer.getName() + " enter row and column (0-2): ");
-            int row = scanner.nextInt();
-            int column = scanner.nextInt();
+            board.print();
 
+            int move = currentPlayer.makeMove(board);
 
-            if (!board.placeMove(row, column, currentPlayer.getSymbol())) {
+            if (!board.placeMove(move, currentPlayer.getSymbol())) {
                 System.out.println("Invalid move! Try again.");
                 continue;
             }
 
-            moves++;
+            GameState state = board.evaluate(currentPlayer.getSymbol());
 
-            if (validator.checkWin(board.getGrid(), currentPlayer.getSymbol())) {
-                board.printBoard();
+            if (state == GameState.WIN) {
+                board.print();
                 System.out.println(currentPlayer.getName() + " wins!");
                 break;
             }
 
-            if (moves == 9) {
-                board.printBoard();
-                System.out.println("It's a draw!");
+            if (state == GameState.DRAW) {
+                board.print();
+                System.out.println("Game Draw!");
                 break;
             }
 
-            currentPlayer = (currentPlayer == player1) ? player2 : player1;
+            switchTurn();
         }
+    }
+
+    private void switchTurn() {
+        currentPlayer = (currentPlayer == player1) ? player2 : player1;
     }
 }

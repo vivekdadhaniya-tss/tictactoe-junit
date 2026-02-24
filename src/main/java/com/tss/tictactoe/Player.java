@@ -2,12 +2,18 @@ package com.tss.tictactoe;
 
 public class Player {
 
-    private String name;
-    private char symbol;
+    private final String name;
+    private final char symbol;
+    private final MoveStrategy strategy;
 
-    public Player(String name, char symbol) {
+    public Player(String name, char symbol, MoveStrategy strategy) {
         this.name = name;
         this.symbol = symbol;
+        this.strategy = strategy;
+    }
+
+    public int makeMove(Board board) {
+        return strategy.getMove(board);
     }
 
     public String getName() {
